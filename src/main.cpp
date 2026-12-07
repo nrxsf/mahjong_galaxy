@@ -28,6 +28,8 @@ bool isPerspective = true;
 bool paused = false;
 bool wallMode = true;
 
+LightState lights;
+
 unsigned int createShaderProgram(const char *vertexSrc, const char *fragmentSrc,
                                  const char *geometrySrc = nullptr)
 {
@@ -134,7 +136,10 @@ int main()
               << " 1-8                  - follow planet, 0 - center\n"
               << " Space                - assemble the wall\n"
               << " F                    - pause\n"
-              << " P / O                - perspective / orthogonal\n";
+              << " P / O                - perspective / orthogonal\n"
+              << " Z                    - turn off moon\n"
+              << " X                    - turn off compass\n"
+              << " C                    - turn off lanters\n";
 
     float lastFrame = glfwGetTime();
     float orbitTime = 0.0f;
@@ -298,7 +303,7 @@ int main()
         glBindTexture(GL_TEXTURE_2D, scene.dirDepthMap);
         glActiveTexture(GL_TEXTURE0);
 
-        drawScene(scene, orbitTime, wall);
+        drawScene(scene, orbitTime, wall, lights);
         drawSkybox(scene, skyProgram, view, perspectiveProj);
 
         if (wall < 0.99f)
@@ -370,24 +375,48 @@ void key_callback(GLFWwindow *window, int key, int scancode, int action,
 {
     if (action != GLFW_PRESS)
         return;
-    if (key == GLFW_KEY_P)
-        isPerspective = true;
-    else if (key == GLFW_KEY_O)
-        isPerspective = false;
-    else if (key == GLFW_KEY_F)
-        paused = !paused;
-    else if (key == GLFW_KEY_SPACE)
-        wallMode = !wallMode;
-    else if (key >= GLFW_KEY_1 && key <= GLFW_KEY_8)
+
+    switch (key)
     {
+    case GLFW_KEY_P:
+        isPerspective = true;
+        break;
+    case GLFW_KEY_O:
+        isPerspective = false;
+        break;
+    case GLFW_KEY_F:
+        paused = !paused;
+        break;
+    case GLFW_KEY_SPACE:
+        wallMode = !wallMode;
+        break;
+    case GLFW_KEY_Z:
+        lights.moon = !lights.moon;
+        break;
+    case GLFW_KEY_X:
+        lights.compass = !lights.compass;
+        break;
+    case GLFW_KEY_C:
+        lights.lanterns = !lights.lanterns;
+        break;
+    case GLFW_KEY_1:
+    case GLFW_KEY_2:
+    case GLFW_KEY_3:
+    case GLFW_KEY_4:
+    case GLFW_KEY_5:
+    case GLFW_KEY_6:
+    case GLFW_KEY_7:
+    case GLFW_KEY_8:
         followPlanet = key - GLFW_KEY_1;
         camRadius = 6.0f;
-    }
-    else if (key == GLFW_KEY_0)
-    {
+        break;
+    case GLFW_KEY_0:
         followPlanet = -1;
         camTarget = glm::vec3(0.0f);
         camRadius = 22.0f;
+        break;
+    default:
+        break;
     }
 }
 

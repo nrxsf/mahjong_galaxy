@@ -556,24 +556,31 @@ glm::vec3 getCenterLightPos(float wall)
                     glm::vec3(0.0f, 0.0f, TABLE_Z + 2.4f), wall);
 }
 
-void drawScene(const Scene &s, float time, float wall)
+void drawScene(const Scene &s, float time, float wall, const LightState &lights)
 {
     glStencilMask(0x00);
 
+    glm::vec3 moonColor =
+        lights.moon ? glm::vec3(0.48f, 0.44f, 0.6f) : glm::vec3(0.0f);
     glUniform3f(glGetUniformLocation(s.program, "moonLight.direction"), -0.4f,
                 0.3f, -1.0f);
-    glUniform3f(glGetUniformLocation(s.program, "moonLight.color"), 0.48f,
-                0.44f, 0.6f);
+    glUniform3fv(glGetUniformLocation(s.program, "moonLight.color"), 1,
+                 glm::value_ptr(moonColor));
 
     glm::vec3 centerLightPos = getCenterLightPos(wall);
-    glm::vec3 centerColor = glm::mix(glm::vec3(1.5f, 0.90f, 0.50f),
-                                     glm::vec3(1.35f, 1.05f, 0.72f), wall);
+    glm::vec3 centerColor = lights.compass
+                                ? glm::mix(glm::vec3(1.5f, 0.90f, 0.50f),
+                                           glm::vec3(1.35f, 1.05f, 0.72f), wall)
+                                : glm::vec3(0.0f);
     setPointLight(s.program, 0, centerLightPos, centerColor, 0.055f, 0.009f);
 
     for (int i = 0; i < 4; ++i)
     {
         float flicker =
-            0.92f + 0.08f * std::sin(time * (5.0f + i * 1.7f) + i * 2.0f);
+            lights.lanterns
+                ? (0.92f +
+                   0.08f * std::sin(time * (5.0f + i * 1.7f) + i * 2.0f))
+                : 0.0f;
         glm::vec3 lightPos(CORNERS[i].x, CORNERS[i].y, TABLE_Z + 1.25f);
 
         setPointLight(s.program, i + 1, lightPos,
@@ -582,10 +589,13 @@ void drawScene(const Scene &s, float time, float wall)
 
         glm::mat4 bulb = glm::translate(glm::mat4(1.0f), lightPos);
         bulb = glm::scale(bulb, glm::vec3(0.08f));
-        drawObject(s, s.moon, bulb, glm::vec3(1.0f, 0.85f, 0.45f), 1.0f, 0, 1,
-                   1.0f, 0.0f);
+        drawObject(s, s.moon, bulb,
+                   lights.lanterns ? glm::vec3(1.0f, 0.85f, 0.45f)
+                                   : glm::vec3(0.15f),
+                   lights.lanterns ? 1.0f : 0.0f, 0, 1, 1.0f, 0.0f);
 
-        drawModel(s, s.lantern, lanternMatrix(i), 0.95f * flicker);
+        drawModel(s, s.lantern, lanternMatrix(i),
+                  lights.lanterns ? (0.95f * flicker) : 0.0f);
     }
 
     glm::mat4 m =
@@ -608,15 +618,17 @@ void drawScene(const Scene &s, float time, float wall)
     glm::mat4 moonM =
         glm::translate(glm::mat4(1.0f), glm::vec3(24.0f, -12.0f, 38.0f));
     moonM = glm::rotate(moonM, time * 0.05f, glm::vec3(0.0f, 0.0f, 1.0f));
-    drawObject(s, s.moon, moonM, glm::vec3(1.0f), 1.0f, s.moonTex, 1, 1.0f,
-               0.0f);
+    drawObject(s, s.moon, moonM,
+               lights.moon ? glm::vec3(1.0f) : glm::vec3(0.25f),
+               lights.moon ? 1.0f : 0.0f, s.moonTex, 1, 1.0f, 0.0f);
 
     glm::mat4 compass = compassMatrix(time, wall);
 
     glStencilFunc(GL_ALWAYS, 1, 0xFF);
     glStencilMask(0x01);
     drawObject(s, s.compass, compass, glm::vec3(0.14f, 0.12f, 0.11f),
-               glm::mix(0.45f, 0.0f, wall), s.woodTex, 1, 1.0f, 0.02f);
+               lights.compass ? glm::mix(0.45f, 0.0f, wall) : 0.0f, s.woodTex,
+               1, 1.0f, 0.02f);
     glStencilMask(0x00);
 
     const int windTiles[4] = {28, 27, 30, 29};
@@ -628,7 +640,8 @@ void drawScene(const Scene &s, float time, float wall)
         wm = glm::translate(wm, glm::vec3(0.0f, -1.15f, 0.125f));
         wm = glm::rotate(wm, glm::radians(-90.0f), glm::vec3(1.0f, 0.0f, 0.0f));
         wm = glm::scale(wm, glm::vec3(0.85f));
-        drawObject(s, s.face, wm, glm::vec3(1.0f), glm::mix(0.95f, 0.10f, wall),
+        drawObject(s, s.face, wm, glm::vec3(1.0f),
+                   lights.compass ? glm::mix(0.95f, 0.10f, wall) : 0.0f,
                    s.tiles[windTiles[w]], 2, 1.0f, 0.04f);
     }
 
@@ -637,7 +650,7 @@ void drawScene(const Scene &s, float time, float wall)
         glStencilFunc(GL_ALWAYS, 2, 0xFF);
         glStencilMask(0x02);
         drawDie(s, dieMatrix(compass, d, time, wall),
-                glm::mix(0.75f, 0.1f, wall));
+                lights.compass ? glm::mix(0.75f, 0.1f, wall) : 0.0f);
         glStencilMask(0x00);
     }
 

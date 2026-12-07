@@ -46,8 +46,16 @@ struct Scene
     int specStrengthLoc = -1;
 };
 
+struct LightState
+{
+    bool moon = true;
+    bool compass = true;
+    bool lanterns = true;
+};
+
 void initScene(Scene &s, unsigned int program);
-void drawScene(const Scene &s, float time, float wall);
+void drawScene(const Scene &s, float time, float wall,
+               const LightState &lights);
 void drawTileOutlines(const Scene &s, unsigned int outlineProgram, float time,
                       float wall);
 void drawShadowCasters(const Scene &s, unsigned int shadowProgram, float time,
