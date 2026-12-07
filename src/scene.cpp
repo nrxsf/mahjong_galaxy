@@ -437,11 +437,11 @@ static void drawModel(const Scene &s, const Model &model,
                    0.12f);
 }
 
-static void drawTile(const Scene &s, const glm::mat4 &model,
+static void drawTile(const Scene &s, const glm::mat4 &model, int stencilRef,
                      float emissive = 0.0f)
 {
-    glStencilFunc(GL_ALWAYS, 1, 0xFF);
-    glStencilMask(0x01);
+    glStencilFunc(GL_ALWAYS, stencilRef, 0xFF);
+    glStencilMask(0xFF);
 
     drawObject(s, s.tile, model, glm::vec3(0.93f, 0.90f, 0.80f), emissive, 0, 1,
                1.0f, 0.35f);
@@ -501,7 +501,7 @@ void drawTileOutlines(const Scene &s, unsigned int outlineProgram, float time,
     if (lift < 0.01f)
         return;
 
-    glStencilFunc(GL_EQUAL, 0, 0x01);
+    glStencilFunc(GL_EQUAL, 0, 0x04);
     glStencilMask(0x00);
     glDepthMask(GL_FALSE);
 
@@ -525,9 +525,13 @@ void drawTileOutlines(const Scene &s, unsigned int outlineProgram, float time,
     for (int d = 0; d < 2; ++d)
         drawOutline(s.die, dieMatrix(compass, d, time, wall));
 
-    glStencilFunc(GL_EQUAL, 0, 0x01);
-    for (const TileInstance &t : s.pieces)
+    for (size_t i = 0; i < s.pieces.size(); ++i)
+    {
+        const TileInstance &t = s.pieces[i];
+        int ref = int(i % 240) + 10;
+        glStencilFunc(GL_NOTEQUAL, ref, 0xFF);
         drawOutline(s.tile, toMatrix(placeTile(t, time, wall)));
+    }
 
     glDepthMask(GL_TRUE);
     glStencilMask(0xFF);
@@ -624,8 +628,8 @@ void drawScene(const Scene &s, float time, float wall, const LightState &lights)
 
     glm::mat4 compass = compassMatrix(time, wall);
 
-    glStencilFunc(GL_ALWAYS, 1, 0xFF);
-    glStencilMask(0x01);
+    glStencilFunc(GL_ALWAYS, 4, 0xFF);
+    glStencilMask(0x04);
     drawObject(s, s.compass, compass, glm::vec3(0.14f, 0.12f, 0.11f),
                lights.compass ? glm::mix(0.45f, 0.0f, wall) : 0.0f, s.woodTex,
                1, 1.0f, 0.02f);
@@ -654,10 +658,12 @@ void drawScene(const Scene &s, float time, float wall, const LightState &lights)
         glStencilMask(0x00);
     }
 
-    for (const TileInstance &t : s.pieces)
+    for (size_t i = 0; i < s.pieces.size(); ++i)
     {
+        const TileInstance &t = s.pieces[i];
+        int ref = int(i % 240) + 10;
         glm::mat4 tm = toMatrix(placeTile(t, time, wall));
-        drawTile(s, tm);
+        drawTile(s, tm, ref);
         drawFace(s, tm, s.tiles[t.face]);
     }
 }
