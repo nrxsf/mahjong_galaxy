@@ -1,0 +1,7 @@
+include/glm/** linguist-vendored
+include/glad/** linguist-vendored
+include/KHR/** linguist-vendored
+include/stb_image.h linguist-vendored
+src/glad.c linguist-vendored
+assets/** linguist-vendored
+*.h linguist-language=C++
