@@ -27,14 +27,13 @@ struct Planet
 };
 
 static const Planet planets[PLANET_COUNT] = {
-    {3.8f, 0.80f, 1.0f, 2.0f, 0.55f, 0.3f, 0},
-    {5.0f, 0.62f, -0.5f, 25.0f, 0.70f, 2.1f, 0},
-    {6.3f, 0.50f, 1.5f, 23.0f, 0.75f, 4.0f, 1},
-    {7.7f, 0.40f, 1.4f, 25.0f, 0.65f, 5.4f, 2},
-    {10.2f, 0.27f, 2.2f, 3.0f, 1.15f, 1.2f, 3},
-    {13.2f, 0.21f, 2.0f, 27.0f, 1.00f, 3.3f, 1},
-    {15.2f, 0.16f, -1.2f, 80.0f, 0.85f, 0.9f, 1},
-    {16.8f, 0.12f, 1.3f, 28.0f, 0.85f, 4.8f, 1}};
+    {4.5f, 0.80f, 1.0f, 2.0f, 0.55f, 0.3f, 0},
+    {6.2f, 0.62f, -0.5f, 25.0f, 0.70f, 2.1f, 0},
+    {8.2f, 0.50f, 1.5f, 23.0f, 0.75f, 4.0f, 1},
+    {14.2f, 0.27f, 2.2f, 3.0f, 1.15f, 1.2f, 3},
+    {18.6f, 0.21f, 2.0f, 27.0f, 1.00f, 3.3f, 1},
+    {22.0f, 0.16f, -1.2f, 80.0f, 0.85f, 0.9f, 1},
+    {25.0f, 0.12f, 1.3f, 28.0f, 0.85f, 4.8f, 1}};
 
 static const glm::vec2 CORNERS[4] = {
     {-11.2f, -11.2f}, {11.2f, -11.2f}, {11.2f, 11.2f}, {-11.2f, 11.2f}};
@@ -165,12 +164,12 @@ static Xform spaceXform(const TileInstance &t, float time)
         return {orbitPos(SATURN, time) + tilt * local,
                 tilt * glm::angleAxis(angle + PI * 0.5f, axisZ), 0.24f};
     }
-    default: // ROLE_BELT, ROLE_FREE
+    default:
     {
         float a = t.seed * 2.39996f + time * 0.10f;
-        float radius = 19.5f + 0.9f * std::sin(t.seed * 12.7f);
+        float radius = 29.0f + 1.4f * std::sin(t.seed * 12.7f);
         glm::vec3 pos(radius * std::cos(a), radius * std::sin(a),
-                      0.35f * std::sin(t.seed * 5.3f));
+                      0.55f * std::sin(t.seed * 5.3f));
         glm::quat rot = glm::angleAxis(
             time * 1.5f + t.seed, glm::normalize(glm::vec3(1.0f, 0.5f, 0.3f)));
         return {pos, rot, 0.22f};
