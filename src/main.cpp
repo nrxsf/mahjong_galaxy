@@ -159,7 +159,7 @@ int main()
         float wall = glm::smoothstep(0.0f, 1.0f, wallProgress);
 
         const float nearPlane = 0.5f;
-        const float farPlane = 45.0f;
+        const float farPlane = 60.0f;
         glm::vec3 lightPos = getCenterLightPos(wall);
         glm::mat4 shadowProj =
             glm::perspective(glm::radians(90.0f), 1.0f, nearPlane, farPlane);
@@ -198,7 +198,7 @@ int main()
         glViewport(0, 0, 2048, 2048);
         for (int c = 0; c < 4; ++c)
         {
-            glm::vec3 cPos(corners[c].x, corners[c].y, -4.0f + 1.25f);
+            glm::vec3 cPos(corners[c].x, corners[c].y, TABLE_Z + 1.25f);
             glm::mat4 cTransforms[6] = {
                 shadowProj * glm::lookAt(cPos, cPos + glm::vec3(1, 0, 0),
                                          glm::vec3(0, -1, 0)),
