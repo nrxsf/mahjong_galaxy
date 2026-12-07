@@ -88,8 +88,7 @@ int main()
         return -1;
     }
     glfwMakeContextCurrent(window);
-    glfwSwapInterval(
-        1); // вертикальная синхронизация: не крутим цикл на сотнях FPS
+    glfwSwapInterval(1);
     glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
     glfwSetKeyCallback(window, key_callback);
     glfwSetScrollCallback(window, scroll_callback);
@@ -137,9 +136,9 @@ int main()
               << " Space                - assemble the wall\n"
               << " F                    - pause\n"
               << " P / O                - perspective / orthogonal\n"
-              << " Z                    - turn off moon\n"
-              << " X                    - turn off compass\n"
-              << " C                    - turn off lanters\n";
+              << " Z                    - toggle moon light\n"
+              << " X                    - toggle compass light\n"
+              << " C                    - toggle lanterns light\n";
 
     float lastFrame = glfwGetTime();
     float orbitTime = 0.0f;
@@ -159,7 +158,7 @@ int main()
         float wall = glm::smoothstep(0.0f, 1.0f, wallProgress);
 
         const float nearPlane = 0.5f;
-        const float farPlane = 60.0f;
+        const float farPlane = 65.0f;
         glm::vec3 lightPos = getCenterLightPos(wall);
         glm::mat4 shadowProj =
             glm::perspective(glm::radians(90.0f), 1.0f, nearPlane, farPlane);
@@ -231,8 +230,8 @@ int main()
 
         glm::vec3 moonDir = glm::normalize(glm::vec3(-0.4f, 0.3f, -1.0f));
         glm::mat4 lightProj =
-            glm::ortho(-24.0f, 24.0f, -24.0f, 24.0f, 1.0f, 80.0f);
-        glm::mat4 lightView = glm::lookAt(-moonDir * 35.0f, glm::vec3(0.0f),
+            glm::ortho(-42.0f, 42.0f, -42.0f, 42.0f, 1.0f, 110.0f);
+        glm::mat4 lightView = glm::lookAt(-moonDir * 45.0f, glm::vec3(0.0f),
                                           glm::vec3(0.0f, 0.0f, 1.0f));
         glm::mat4 lightSpaceMatrix = lightProj * lightView;
 
