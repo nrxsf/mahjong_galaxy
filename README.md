@@ -1,4 +1,4 @@
-# Mahjong Galaxy
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/517a4409-4ec1-4479-9e26-d09ce7fde6f0" /># Mahjong Galaxy
 
 An interactive 3D OpenGL (3.3 Core) scene written in C++17 that morphs a Riichi Mahjong table into an orbiting planetary system made of mahjong tiles.
 
@@ -53,3 +53,11 @@ cmake --build build
 - `src/` — Application entry point (`main.cpp`), scene & orbit rendering (`scene.cpp`), mahjong deal/layout (`game.cpp`), meshes, textures, and Assimp model loader (`mesh.cpp`, `texture.cpp`, `model.cpp`)
 - `include/` — Project headers, inline GLSL shaders (`shaders.h`), and vendored dependencies
 - `assets/` — Surface textures (`textures/`), public-domain mahjong tile faces (`tiles/`), and the glTF lantern model (`models/lantern/`)
+
+## Screenshots
+
+<img width="1280" height="535" alt="image" src="https://github.com/user-attachments/assets/5a25a36b-4a5f-455b-aeb8-29e3f75752e2" />
+
+<img width="1280" height="608" alt="image" src="https://github.com/user-attachments/assets/cf81e12d-263f-4d69-83ac-6c380e2d94c0" />
+
+
