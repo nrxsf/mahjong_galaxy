@@ -1,4 +1,4 @@
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/517a4409-4ec1-4479-9e26-d09ce7fde6f0" /># Mahjong Galaxy
+# Mahjong Galaxy
 
 An interactive 3D OpenGL (3.3 Core) scene written in C++17 that morphs a Riichi Mahjong table into an orbiting planetary system made of mahjong tiles.
 
